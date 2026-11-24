@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,6 +43,7 @@ public class SedeController {
         return sedeService.obtener(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Crea la sede (ADMIN)")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -49,12 +51,14 @@ public class SedeController {
         return sedeService.crear(request);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Actualiza la sede (ADMIN)")
     @PutMapping("/{id}")
     public SedeResponse actualizar(@PathVariable Long id, @Valid @RequestBody SedeRequest request) {
         return sedeService.actualizar(id, request);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Elimina la sede (ADMIN). RN-12: no se elimina si está en uso")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)

@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -111,6 +113,19 @@ public class GlobalExceptionHandler {
         return respond(HttpStatus.BAD_REQUEST,
                 "El cuerpo de la solicitud falta o tiene un formato inválido (fechas: yyyy-MM-ddTHH:mm, horas: HH:mm)",
                 ErrorCodes.VALIDATION);
+    }
+
+    // ---------- 401 / 403 ----------
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> unauthenticated(AuthenticationException ex) {
+        return respond(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos", ErrorCodes.UNAUTHORIZED);
+    }
+
+    /** @PreAuthorize rechazado: el rol no puede hacerlo o el recurso es de otro miembro (RN-13). */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> accessDenied(AccessDeniedException ex) {
+        return respond(HttpStatus.FORBIDDEN, "No tiene permiso para realizar esta operación", BusinessRules.RN_13);
     }
 
     // ---------- 405 ----------

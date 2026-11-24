@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -35,6 +36,7 @@ public class MiembroController {
         this.miembroService = miembroService;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST')")
     @Operation(summary = "Lista los miembros", description = "Filtros opcionales: nombre (contiene) y estado (ACTIVE o SUSPENDED). Acceso: ADMIN, RECEPTIONIST.")
     @GetMapping
     public List<MiembroResponse> listar(@RequestParam(required = false) String nombre,
@@ -42,12 +44,14 @@ public class MiembroController {
         return miembroService.listar(nombre, estado);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST') or @ownership.isSelf(#id)")
     @Operation(summary = "Consulta un miembro", description = "ADMIN, RECEPTIONIST, o el MEMBER dueño de los datos.")
     @GetMapping("/{id}")
     public MiembroResponse obtener(@PathVariable Long id) {
         return miembroService.obtener(id);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST')")
     @Operation(summary = "Registra un miembro y su usuario", description = "Crea el miembro y su cuenta con rol MEMBER en la misma operación. RN-11: documento, email y usuario únicos. Acceso: ADMIN, RECEPTIONIST.")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -55,24 +59,28 @@ public class MiembroController {
         return miembroService.registrar(request);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST')")
     @Operation(summary = "Actualiza nombre, email y plan", description = "Acceso: ADMIN, RECEPTIONIST.")
     @PutMapping("/{id}")
     public MiembroResponse actualizar(@PathVariable Long id, @Valid @RequestBody MiembroUpdateRequest request) {
         return miembroService.actualizar(id, request);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST')")
     @Operation(summary = "Suspende un miembro", description = "Un miembro suspendido no puede reservar (RN-05). Acceso: ADMIN, RECEPTIONIST.")
     @PatchMapping("/{id}/suspender")
     public MiembroResponse suspender(@PathVariable Long id) {
         return miembroService.suspender(id);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST')")
     @Operation(summary = "Reactiva un miembro", description = "Acceso: ADMIN, RECEPTIONIST.")
     @PatchMapping("/{id}/activar")
     public MiembroResponse activar(@PathVariable Long id) {
         return miembroService.activar(id);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST')")
     @Operation(summary = "Elimina un miembro", description = "RN-12: no se elimina si tiene reservas. Acceso: ADMIN, RECEPTIONIST.")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
@@ -80,6 +88,7 @@ public class MiembroController {
         miembroService.eliminar(id);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST') or @ownership.isSelf(#id)")
     @Operation(summary = "Consumo mensual de horas", description = "Horas incluidas, usadas, restantes y excedentes del mes (yyyy-MM; por defecto el actual). ADMIN, RECEPTIONIST, o el MEMBER dueño.")
     @GetMapping("/{id}/consumo")
     public ConsumoResponse consumo(@PathVariable Long id, @RequestParam(required = false) String mes) {

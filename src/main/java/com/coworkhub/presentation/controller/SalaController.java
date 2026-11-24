@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -44,6 +45,7 @@ public class SalaController {
         return salaService.obtener(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Crea la sala (ADMIN)")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -51,12 +53,14 @@ public class SalaController {
         return salaService.crear(request);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Actualiza la sala (ADMIN)")
     @PutMapping("/{id}")
     public SalaResponse actualizar(@PathVariable Long id, @Valid @RequestBody SalaRequest request) {
         return salaService.actualizar(id, request);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Elimina la sala (ADMIN). RN-12: no se elimina si está en uso")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
