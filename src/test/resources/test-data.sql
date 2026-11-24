@@ -1,0 +1,1 @@
+-- Las pruebas crean sus propios datos.
