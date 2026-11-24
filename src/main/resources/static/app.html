@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoWorkHub</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">CoWork<span>Hub</span></h1>
+    <nav id="tabs"></nav>
+    <div class="user">
+      <span id="user-info"></span>
+      <button id="logout" class="ghost">Salir</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <main>
+    <!-- Disponibilidad y nueva reserva -->
+    <section id="tab-disponibilidad" class="tab">
+      <h2>Salas libres</h2>
+      <form id="form-disponibilidad" class="row">
+        <label>Sede <select id="disp-sede" required></select></label>
+        <label>Fecha <input id="disp-fecha" type="date" required></label>
+        <label>Desde <input id="disp-inicio" type="time" step="1800" value="10:00" required></label>
+        <label>Hasta <input id="disp-fin" type="time" step="1800" value="12:00" required></label>
+        <label>Capacidad mínima <input id="disp-capacidad" type="number" min="1" value="1"></label>
+        <button class="primary">Buscar</button>
+      </form>
+      <div id="disp-resultado" class="cards"></div>
+
+      <dialog id="dialog-reserva">
+        <form id="form-reserva" method="dialog">
+          <h3>Nueva reserva</h3>
+          <p id="reserva-resumen" class="muted"></p>
+          <label id="reserva-miembro-label">Miembro <select id="reserva-miembro"></select></label>
+          <label>Asistentes <input id="reserva-asistentes" type="number" min="1" value="1" required></label>
+          <fieldset>
+            <legend>Servicios adicionales</legend>
+            <div id="reserva-servicios"></div>
+          </fieldset>
+          <div class="actions">
+            <button value="cancel" formnovalidate class="ghost">Cerrar</button>
+            <button id="reserva-confirmar" value="ok" class="primary">Reservar</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <!-- Reservas -->
+    <section id="tab-reservas" class="tab" hidden>
+      <h2>Reservas</h2>
+      <form id="form-reservas" class="row">
+        <label id="filtro-estado-label">Estado
+          <select id="filtro-estado">
+            <option value="">Todas</option>
+            <option>PENDING</option><option>CONFIRMED</option><option>COMPLETED</option><option>CANCELLED</option>
+          </select>
+        </label>
+        <button class="primary">Actualizar</button>
+      </form>
+      <table>
+        <thead><tr><th>#</th><th>Miembro</th><th>Sala</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Total</th><th>Cargo</th><th></th></tr></thead>
+        <tbody id="tabla-reservas"></tbody>
+      </table>
+    </section>
+
+    <!-- Consumo -->
+    <section id="tab-consumo" class="tab" hidden>
+      <h2>Consumo del mes</h2>
+      <form id="form-consumo" class="row">
+        <label id="consumo-miembro-label">Miembro <select id="consumo-miembro"></select></label>
+        <label>Mes <input id="consumo-mes" type="month"></label>
+        <button class="primary">Consultar</button>
+      </form>
+      <div id="consumo-resultado" class="stats"></div>
+    </section>
+
+    <!-- Miembros (personal) -->
+    <section id="tab-miembros" class="tab" hidden>
+      <h2>Miembros</h2>
+      <form id="form-miembros" class="row">
+        <label>Nombre <input id="miembros-nombre"></label>
+        <label>Estado
+          <select id="miembros-estado"><option value="">Todos</option><option>ACTIVE</option><option>SUSPENDED</option></select>
+        </label>
+        <button class="primary">Buscar</button>
+      </form>
+      <table>
+        <thead><tr><th>#</th><th>Documento</th><th>Nombre</th><th>Email</th><th>Plan</th><th>Usuario</th><th>Estado</th><th></th></tr></thead>
+        <tbody id="tabla-miembros"></tbody>
+      </table>
+      <h3>Registrar miembro</h3>
+      <form id="form-nuevo-miembro" class="grid">
+        <label>Documento <input name="documento" required></label>
+        <label>Nombre completo <input name="nombreCompleto" required></label>
+        <label>Email <input name="email" type="email" required></label>
+        <label>Plan <select name="planId" id="nuevo-miembro-plan" required></select></label>
+        <label>Usuario <input name="usuario" required minlength="3"></label>
+        <label>Contraseña <input name="contrasena" type="password" required minlength="6"></label>
+        <button class="primary">Registrar</button>
+      </form>
+    </section>
+
+    <!-- Catálogos -->
+    <section id="tab-catalogos" class="tab" hidden>
+      <h2>Catálogos</h2>
+      <div class="columns">
+        <div><h3>Sedes</h3><ul id="lista-sedes" class="list"></ul></div>
+        <div><h3>Salas</h3><ul id="lista-salas" class="list"></ul></div>
+        <div><h3>Planes</h3><ul id="lista-planes" class="list"></ul></div>
+        <div><h3>Servicios</h3><ul id="lista-servicios" class="list"></ul></div>
+      </div>
+      <div id="admin-sede" hidden>
+        <h3>Nueva sede (ADMIN)</h3>
+        <form id="form-sede" class="grid">
+          <label>Nombre <input name="nombre" required></label>
+          <label>Ciudad <input name="ciudad" required></label>
+          <label>Dirección <input name="direccion" required></label>
+          <label>Apertura <input name="horaApertura" type="time" value="07:00" required></label>
+          <label>Cierre <input name="horaCierre" type="time" value="20:00" required></label>
+          <button class="primary">Crear sede</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

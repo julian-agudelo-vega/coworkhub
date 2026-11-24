@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoWorkHub · Iniciar sesión</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <h1 class="brand">CoWork<span>Hub</span></h1>
+    <p class="muted">Gestión de la red de coworking</p>
+    <form id="login-form">
+      <label>Usuario <input id="usuario" autocomplete="username" required></label>
+      <label>Contraseña <input id="contrasena" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="primary">Ingresar</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+    <details class="hint">
+      <summary>Usuarios de prueba</summary>
+      <ul>
+        <li><code>admin</code> / <code>Admin123*</code> (ADMIN)</li>
+        <li><code>recepcion</code> / <code>Recepcion123*</code> (RECEPTIONIST)</li>
+        <li><code>ana</code> / <code>Ana123*</code> (MEMBER)</li>
+        <li><code>carlos</code> / <code>Carlos123*</code> (MEMBER)</li>
+      </ul>
+    </details>
+    <p class="muted small"><a href="/doc/swagger-ui.html">Swagger UI</a></p>
+  </main>
+  <script src="js/api.js"></script>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const errorBox = document.getElementById('login-error');
+      errorBox.hidden = true;
+      try {
+        const data = await Api.login(
+          document.getElementById('usuario').value.trim(),
+          document.getElementById('contrasena').value);
+        Api.saveSession(data);
+        window.location.href = 'app.html';
+      } catch (e) {
+        errorBox.textContent = e.message;
+        errorBox.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>

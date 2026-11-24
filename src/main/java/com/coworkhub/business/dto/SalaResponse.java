@@ -1,5 +1,6 @@
 package com.coworkhub.business.dto;
 
+import com.coworkhub.persistence.entity.Equipment;
 import com.coworkhub.persistence.entity.Room;
 import com.coworkhub.persistence.entity.RoomType;
 
@@ -12,7 +13,7 @@ public record SalaResponse(Long id, String nombre, RoomType tipo, Integer capaci
 
     public static SalaResponse from(Room room) {
         List<EquipamientoResponse> equipment = room.getEquipment().stream()
-                .sorted(Comparator.comparing(e -> e.getId()))
+                .sorted(Comparator.comparing(Equipment::getId))
                 .map(EquipamientoResponse::from)
                 .toList();
         return new SalaResponse(room.getId(), room.getName(), room.getType(), room.getCapacity(),

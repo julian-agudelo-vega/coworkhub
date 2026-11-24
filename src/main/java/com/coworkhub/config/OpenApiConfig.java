@@ -110,6 +110,9 @@ public class OpenApiConfig {
                 return;
             }
             openApi.getPaths().forEach((path, item) -> item.readOperationsMap().forEach((method, operation) -> {
+                if (operation.getResponses() == null) {
+                    operation.setResponses(new ApiResponses());
+                }
                 ApiResponses responses = operation.getResponses();
                 boolean publicPath = PUBLIC_PATHS.contains(path);
                 boolean hasId = path.contains("{");
