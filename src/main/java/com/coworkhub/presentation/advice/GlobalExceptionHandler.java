@@ -2,6 +2,7 @@ package com.coworkhub.presentation.advice;
 
 import com.coworkhub.business.exception.BusinessRuleException;
 import com.coworkhub.business.exception.BusinessRules;
+import com.coworkhub.business.exception.InvalidCredentialsException;
 import com.coworkhub.business.exception.InvalidRequestException;
 import com.coworkhub.business.exception.ResourceNotFoundException;
 import org.slf4j.Logger;
@@ -116,6 +117,11 @@ public class GlobalExceptionHandler {
     }
 
     // ---------- 401 / 403 ----------
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> invalidCredentials(InvalidCredentialsException ex) {
+        return respond(HttpStatus.UNAUTHORIZED, ex.getMessage(), ErrorCodes.UNAUTHORIZED);
+    }
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> unauthenticated(AuthenticationException ex) {

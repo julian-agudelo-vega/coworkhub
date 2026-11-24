@@ -7,6 +7,7 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -31,9 +32,13 @@ public class OwnershipEvaluator {
 
     /** Id del miembro del usuario que inició sesión (vacío para ADMIN y RECEPTIONIST). */
     public Optional<Long> currentMemberId() {
-        return currentAuthentication()
-                .flatMap(auth -> memberRepository.findByUserAccount_Username(auth.getName()))
-                .map(Member::getId);
+        Optional<Authentication> auth = currentAuthentication();
+        if (auth.isPresent() && auth.get().getPrincipal() instanceof Jwt jwt) {
+            // Con JWT el id del miembro viaja en el token: no hace falta ir a la base.
+            Object memberId = jwt.getClaims().get(JwtConfig.MEMBER_CLAIM);
+            return memberId instanceof Number number ? Optional.of(number.longValue()) : Optional.empty();
+        }
+        return auth.flatMap(a -> memberRepository.findByUserAccount_Username(a.getName())).map(Member::getId);
     }
 
     public boolean isStaff() {

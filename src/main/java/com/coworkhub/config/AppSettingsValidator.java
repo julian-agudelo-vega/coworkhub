@@ -18,10 +18,18 @@ public class AppSettingsValidator {
     private static final Logger log = LoggerFactory.getLogger(AppSettingsValidator.class);
     private static final Set<String> CLOCK_MODES = Set.of("sistema", "demo");
 
-    private final String clockMode;
+    private static final int MIN_SECRET_BYTES = 32;
 
-    public AppSettingsValidator(@Value("${app.reloj.modo:sistema}") String clockMode) {
+    private final String clockMode;
+    private final String jwtSecret;
+    private final long jwtExpirationMinutes;
+
+    public AppSettingsValidator(@Value("${app.reloj.modo:sistema}") String clockMode,
+                                @Value("${app.jwt.secret}") String jwtSecret,
+                                @Value("${app.jwt.expiration-minutes}") long jwtExpirationMinutes) {
         this.clockMode = clockMode;
+        this.jwtSecret = jwtSecret;
+        this.jwtExpirationMinutes = jwtExpirationMinutes;
     }
 
     @PostConstruct
@@ -30,6 +38,12 @@ public class AppSettingsValidator {
             throw new IllegalStateException(
                     "app.reloj.modo debe ser 'sistema' o 'demo', pero es '" + clockMode + "'");
         }
-        log.info("Configuración validada: app.reloj.modo={}", clockMode);
+        if (jwtSecret.getBytes(java.nio.charset.StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
+            throw new IllegalStateException("app.jwt.secret debe tener al menos " + MIN_SECRET_BYTES + " caracteres (HS256)");
+        }
+        if (jwtExpirationMinutes <= 0) {
+            throw new IllegalStateException("app.jwt.expiration-minutes debe ser mayor que 0");
+        }
+        log.info("Configuración validada: app.reloj.modo={}, token de {} min", clockMode, jwtExpirationMinutes);
     }
 }
