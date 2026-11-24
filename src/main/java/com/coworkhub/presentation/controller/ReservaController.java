@@ -6,6 +6,8 @@ import com.coworkhub.business.dto.ServicioItemRequest;
 import com.coworkhub.business.service.ReservaService;
 import com.coworkhub.persistence.entity.BookingStatus;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,6 +24,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
+@Tag(name = "Reservas", description = "Reservas de salas (RF-04 a RF-09).")
 @RequestMapping("/api/reservas")
 public class ReservaController {
 
@@ -31,17 +34,20 @@ public class ReservaController {
         this.reservaService = reservaService;
     }
 
+    @Operation(summary = "Crea una reserva", description = "Aplica RN-01 a RN-07 y devuelve el costo calculado. Un MEMBER solo reserva a su nombre (puede omitir miembroId).")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ReservaResponse crear(@Valid @RequestBody ReservaRequest request) {
         return reservaService.crear(request);
     }
 
+    @Operation(summary = "Consulta una reserva", description = "ADMIN, RECEPTIONIST, o el MEMBER dueño de la reserva.")
     @GetMapping("/{id}")
     public ReservaResponse obtener(@PathVariable Long id) {
         return reservaService.obtener(id);
     }
 
+    @Operation(summary = "Lista reservas con un filtro", description = "Use un filtro: miembroId, salaId + fecha, o estado. Un MEMBER solo puede usar su propio miembroId.")
     @GetMapping
     public List<ReservaResponse> listar(@RequestParam(required = false) Long miembroId,
                                         @RequestParam(required = false) Long salaId,
@@ -51,28 +57,33 @@ public class ReservaController {
         return reservaService.listar(miembroId, salaId, fecha, estado);
     }
 
+    @Operation(summary = "Agrega un servicio", description = "Solo si la reserva está PENDING (RN-10). Guarda el precio vigente y recalcula el costo.")
     @PostMapping("/{id}/servicios")
     @ResponseStatus(HttpStatus.CREATED)
     public ReservaResponse agregarServicio(@PathVariable Long id, @Valid @RequestBody ServicioItemRequest request) {
         return reservaService.agregarServicio(id, request);
     }
 
+    @Operation(summary = "Quita un servicio", description = "Solo si la reserva está PENDING (RN-10). Recalcula el costo. Responde 200 sin cuerpo.")
     @DeleteMapping("/{id}/servicios/{servicioId}")
     @ResponseStatus(HttpStatus.OK)
     public void quitarServicio(@PathVariable Long id, @PathVariable Long servicioId) {
         reservaService.quitarServicio(id, servicioId);
     }
 
+    @Operation(summary = "Confirma una reserva", description = "PENDING → CONFIRMED (RN-09). Acceso: ADMIN, RECEPTIONIST.")
     @PostMapping("/{id}/confirmar")
     public ReservaResponse confirmar(@PathVariable Long id) {
         return reservaService.confirmar(id);
     }
 
+    @Operation(summary = "Cancela una reserva", description = "RN-08: con 24 h o más, sin cargo; entre 24 h y 2 h, 50 % del costo de la sala; con menos de 2 h, 409. Devuelve el cargo en cargoCancelacion.")
     @PostMapping("/{id}/cancelar")
     public ReservaResponse cancelar(@PathVariable Long id) {
         return reservaService.cancelar(id);
     }
 
+    @Operation(summary = "Completa una reserva", description = "CONFIRMED → COMPLETED (RN-09). Acceso: ADMIN, RECEPTIONIST.")
     @PostMapping("/{id}/completar")
     public ReservaResponse completar(@PathVariable Long id) {
         return reservaService.completar(id);

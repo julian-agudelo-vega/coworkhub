@@ -2,6 +2,8 @@ package com.coworkhub.presentation.controller;
 
 import com.coworkhub.business.dto.SalaResponse;
 import com.coworkhub.business.service.DisponibilidadService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,6 +14,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
+@Tag(name = "Disponibilidad", description = "Salas libres de una sede (RF-03).")
 @RequestMapping("/api/disponibilidad")
 public class DisponibilidadController {
 
@@ -21,6 +24,7 @@ public class DisponibilidadController {
         this.disponibilidadService = disponibilidadService;
     }
 
+    @Operation(summary = "Salas libres", description = "Salas activas de la sede sin reservas PENDING/CONFIRMED en el rango. Filtros opcionales: capacidadMinima y equipamientoIds (la sala debe tenerlos todos). Acceso: autenticado.")
     @GetMapping
     public List<SalaResponse> salasLibres(
             @RequestParam Long sedeId,
