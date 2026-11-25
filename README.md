@@ -7,6 +7,8 @@ Aplicación web para la gestión de una red de coworking. Permite administrar **
 - **Base de datos:** MySQL 8.
 
 > Proyecto final Spring Boot R2 · Campuslands · trabajo individual.
+>
+> **Análisis y diseño** (alcance, actores, casos de uso, glosario, modelo entidad-relación, trazabilidad y supuestos): [docs/ANALISIS_Y_DISENO.md](docs/ANALISIS_Y_DISENO.md)
 
 ## Integrante
 
@@ -223,6 +225,7 @@ Las pruebas usan H2 en memoria (no necesitan MySQL):
 - `BookingCostCalculatorTest`: cálculo de RN-07.
 - `ReservaServiceIntegrationTest`: escenarios 1, 2, 3, 8 y **13 con dos hilos simultáneos**.
 - `SecurityHttpTest`: escenarios 9, 10, 12 y 14 sobre el servidor real (401, 403, 400).
+- `OpenApiExportTest`: genera `docs/openapi.json` desde la aplicación, así la especificación entregada siempre coincide con el código.
 
 ### Colección de Postman (14 escenarios)
 
@@ -257,7 +260,7 @@ powershell -ExecutionPolicy Bypass -File scripts\escenario13.ps1
 
 ### Exportar `docs/openapi.json`
 
-Con la aplicación corriendo:
+Se genera solo al ejecutar `mvn test` (prueba `OpenApiExportTest`). También se puede exportar con la aplicación corriendo:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\exportar-openapi.ps1
@@ -308,11 +311,23 @@ Historial de commits por fase: `git log --oneline`.
 
 ## 10. Evidencias de funcionamiento
 
-Guarde las capturas en `docs/evidencias/`:
+Capturas en [`docs/evidencias/`](docs/evidencias/), tomadas con la aplicación corriendo contra MySQL 8:
 
-1. `docker ps` con el contenedor `coworkhub-mysql` corriendo.
-2. Arranque con `mvn spring-boot:run` (log `Started CoWorkHubApplication`).
-3. Swagger UI con los grupos y el botón Authorize.
-4. Resultado del Runner de Postman con los 14 escenarios en verde.
-5. `mvn test` con todas las pruebas en verde.
-6. Frontend: inicio de sesión, disponibilidad, reserva creada y consumo.
+| # | Evidencia | Archivo |
+|---|---|---|
+| 1 | Conexión a MySQL al arrancar (dialecto y versión 8.0) | `01-conexion-mysql.jpg` |
+| 2 | Arranque con `Started CoWorkHubApplication` en el puerto 8080 | `02-arranque-aplicacion.jpg` |
+| 3 | Arranque en modo demo (reloj fijo y configuración validada) | `02b-arranque-reloj-demo.jpg` |
+| 4 | Swagger UI con grupos, contacto y botón Authorize | `03-swagger-ui.jpg` |
+| 5 | Endpoints de disponibilidad y reservas en Swagger | `04-swagger-endpoints-reservas.jpg` |
+| 6 | `mvn test`: 38 pruebas, 0 fallos, BUILD SUCCESS | `05-pruebas-mvn-test-build-success.jpg` |
+| 7 | Frontend: inicio de sesión | `06-frontend-login.jpg` |
+| 8 | Frontend: salas libres de una sede | `07-frontend-disponibilidad.jpg` |
+| 9 | Frontend: nueva reserva con servicios adicionales | `08-frontend-nueva-reserva.jpg` |
+| 10 | Frontend: reserva creada con su costo | `09-frontend-reserva-creada.jpg` |
+| 11 | Frontend: un miembro ve solo sus reservas | `10-frontend-mis-reservas-miembro.jpg` |
+| 12 | Frontend: consumo mensual de horas | `11-frontend-consumo.jpg` |
+| 13 | Frontend: la recepcionista ve y gestiona todas las reservas | `12-frontend-reservas-recepcion.jpg` |
+| 14 | Frontend: gestión de miembros (incluye uno suspendido) | `13-frontend-miembros-recepcion.jpg` |
+| 15 | Postman: los 14 escenarios en verde | `14-postman-14-escenarios-resumen.jpg` |
+| 16 | Postman: 47 pruebas aprobadas, 0 fallidas | `15-postman-47-pruebas-ok.jpg` |
