@@ -12,7 +12,7 @@ Aplicación web para la gestión de una red de coworking. Permite administrar **
 
 | Nombre | Rol |
 |---|---|
-| Achinti Morales | Desarrollo backend y frontend |
+| Julian Agudelo | Desarrollo backend y frontend |
 
 ## Tecnologías
 

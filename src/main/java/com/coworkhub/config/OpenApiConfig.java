@@ -52,7 +52,7 @@ public class OpenApiConfig {
 
                                 Usuarios: `admin / Admin123*`, `recepcion / Recepcion123*`, `ana / Ana123*`, \
                                 `carlos / Carlos123*`.""")
-                        .contact(new Contact().name("Achinti Morales").email("achintimorales@gmail.com")))
+                        .contact(new Contact().name("Julian Agudelo").email("achintimorales@gmail.com")))
                 .servers(List.of(new Server().url("http://localhost:8080").description("Local")))
                 .components(new Components()
                         .addSecuritySchemes(BEARER, new SecurityScheme()
