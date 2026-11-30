@@ -331,3 +331,26 @@ Capturas en [`docs/evidencias/`](docs/evidencias/), tomadas con la aplicación c
 | 14 | Frontend: gestión de miembros (incluye uno suspendido) | `13-frontend-miembros-recepcion.jpg` |
 | 15 | Postman: los 14 escenarios en verde | `14-postman-14-escenarios-resumen.jpg` |
 | 16 | Postman: 47 pruebas aprobadas, 0 fallidas | `15-postman-47-pruebas-ok.jpg` |
+
+## 11. Examen: incidencias de las salas
+
+Permite reportar una incidencia sobre una reserva y consultar las incidencias de cada sala y cuántas hay de cada tipo.
+
+**Modelo:** `Incident` (`incidents`): `type`, `description`, `createdAt`, relación 1 → 1 con `Booking` (`booking_id` único). La sala y el miembro se obtienen de la reserva. `IncidentType`: `EQUIPMENT`, `CLEANING`, `NOISE`, `OTHER`.
+
+| Método | Ruta | Acceso | Qué hace |
+|---|---|---|---|
+| `POST` | `/api/reservas/{id}/incidencia` | `MEMBER` (solo si la reserva es suya) | Registra la incidencia (`201`) |
+| `GET` | `/api/salas/{id}/incidencias` | `ADMIN`, `RECEPTIONIST` | Lista las incidencias de la sala |
+| `GET` | `/api/salas/{id}/incidencias/resumen` | `ADMIN`, `RECEPTIONIST` | Total de la sala y cantidad por tipo |
+
+| Regla | Dónde |
+|---|---|
+| **EX-01** Solo sobre reservas `CONFIRMED` o `COMPLETED` | `IncidenciaServiceImpl.reportar` |
+| **EX-02** Una incidencia por reserva | `IncidenciaServiceImpl.reportar` + restricción única de `incidents.booking_id` |
+| `tipo` obligatorio, `descripcion` obligatoria y hasta 500 caracteres | `IncidenciaRequest` (`@NotNull`, `@NotBlank`, `@Size`) |
+| `createdAt` lo asigna el sistema con el `Clock` | `IncidenciaServiceImpl.reportar` |
+
+**Datos de ejemplo** (`import.sql`): 3 incidencias (2 en la Sala Panachi, 1 en el Escritorio Flex 2) y la reserva 16, de Ana y cancelada, para probar EX-01.
+
+**Pruebas:** carpeta *Examen - Incidencias* de la colección de Postman (8 escenarios) y `IncidenciaHttpTest`.
