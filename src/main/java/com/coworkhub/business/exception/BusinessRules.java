@@ -17,6 +17,10 @@ public final class BusinessRules {
     public static final String RN_12 = "RN-12";
     public static final String RN_13 = "RN-13";
 
+    // Examen: incidencias
+    public static final String EX_01 = "EX-01";
+    public static final String EX_02 = "EX-02";
+
     private BusinessRules() {
     }
 }

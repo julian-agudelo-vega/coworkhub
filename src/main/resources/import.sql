@@ -84,6 +84,8 @@ INSERT INTO bookings (id, room_id, member_id, start_time, end_time, attendees, s
 INSERT INTO bookings (id, room_id, member_id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee) VALUES (13, 1, 3, TIMESTAMP(CURDATE() + INTERVAL 2 DAY, '14:00:00'), TIMESTAMP(CURDATE() + INTERVAL 2 DAY, '16:00:00'), 9, 'PENDING', 0.00, 72000.00, 72000.00, 0.00);
 INSERT INTO bookings (id, room_id, member_id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee) VALUES (14, 7, 5, TIMESTAMP(CURDATE() + INTERVAL 4 DAY, '09:00:00'), TIMESTAMP(CURDATE() + INTERVAL 4 DAY, '13:00:00'), 1, 'PENDING', 0.00, 0.00, 0.00, 0.00);
 INSERT INTO bookings (id, room_id, member_id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee) VALUES (15, 5, 2, TIMESTAMP(CURDATE() + INTERVAL 5 DAY, '10:00:00'), TIMESTAMP(CURDATE() + INTERVAL 5 DAY, '12:00:00'), 5, 'CONFIRMED', 0.00, 10000.00, 10000.00, 0.00);
+-- 16: reserva CANCELLED de Ana → escenario 3 del examen (EX-01)
+INSERT INTO bookings (id, room_id, member_id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee) VALUES (16, 2, 1, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '10:00:00'), TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '11:00:00'), 2, 'CANCELLED', 0.00, 0.00, 0.00, 0.00);
 
 -- ---------- Servicios de las reservas ----------
 INSERT INTO booking_items (id, booking_id, additional_service_id, quantity, applied_unit_price) VALUES (1, 2, 1, 4, 8000.00);
@@ -93,3 +95,9 @@ INSERT INTO booking_items (id, booking_id, additional_service_id, quantity, appl
 INSERT INTO booking_items (id, booking_id, additional_service_id, quantity, applied_unit_price) VALUES (5, 12, 3, 1, 12000.00);
 INSERT INTO booking_items (id, booking_id, additional_service_id, quantity, applied_unit_price) VALUES (6, 13, 1, 9, 8000.00);
 INSERT INTO booking_items (id, booking_id, additional_service_id, quantity, applied_unit_price) VALUES (7, 15, 2, 2, 5000.00);
+
+-- ---------- Incidencias (examen) ----------
+-- Sala Panachi (5): 1 EQUIPMENT + 1 NOISE · Escritorio Flex 2 (7): 1 CLEANING
+INSERT INTO incidents (id, booking_id, type, description, created_at) VALUES (1, 4, 'EQUIPMENT', 'El kit de videoconferencia no tenía audio', TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:30:00'));
+INSERT INTO incidents (id, booking_id, type, description, created_at) VALUES (2, 9, 'NOISE', 'Ruido de obra en la sala contigua', TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '18:00:00'));
+INSERT INTO incidents (id, booking_id, type, description, created_at) VALUES (3, 6, 'CLEANING', 'El escritorio estaba sucio al llegar', TIMESTAMP(CURDATE() - INTERVAL 20 DAY, '08:15:00'));
